@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Your Risk Result — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+
+        <!-- URGENT ALERT FOR HIGH RISK -->
+        {% if explanation.urgent %}
+        <div class="alert alert-danger text-center mb-4 p-4" role="alert">
+            <h4 class="fw-bold">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                URGENT — Please Visit The Hospital Immediately!
+            </h4>
+            <p class="mb-0">
+                Your vital signs indicate a HIGH RISK pregnancy condition.
+                Do not delay — seek medical attention right away.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- RISK LEVEL RESULT CARD -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between
+                        align-items-center">
+                <span>
+                    <i class="bi bi-clipboard2-pulse me-2"></i>
+                    Your Assessment Result
+                </span>
+                <small>
+                    {{ assessment.submitted_at.strftime('%d %B %Y, %I:%M %p') }}
+                </small>
+            </div>
+            <div class="card-body">
+
+                <!-- Risk Level Display -->
+                <div class="text-center py-3 mb-4
+                    {% if assessment.risk_level == 'High Risk' %}
+                        alert-high-risk
+                    {% elif assessment.risk_level == 'Mid Risk' %}
+                        alert-mid-risk
+                    {% else %}
+                        alert-low-risk
+                    {% endif %}
+                    rounded">
+                    <div style="font-size: 3.5rem;">
+                        {% if assessment.risk_level == 'High Risk' %}🔴
+                        {% elif assessment.risk_level == 'Mid Risk' %}🟡
+                        {% else %}🟢{% endif %}
+                    </div>
+                    <h2 class="fw-bold mt-2 mb-1">
+                        {{ assessment.risk_level }}
+                    </h2>
+                    <p class="mb-0 text-muted">
+                        {% if assessment.risk_level == 'High Risk' %}
+                            Your pregnancy requires immediate medical attention.
+                        {% elif assessment.risk_level == 'Mid Risk' %}
+                            Your pregnancy needs close monitoring and care.
+                        {% else %}
+                            Your pregnancy appears to be progressing normally.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <!-- Vitals Summary -->
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-activity me-2"></i>Your Vital Signs
+                </h6>
+                <div class="row g-2 mb-4">
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Age</small>
+                            <strong>{{ assessment.age|int }} yrs</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Systolic BP</small>
+                            <strong>{{ assessment.systolic_bp }} mmHg</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Diastolic BP</small>
+                            <strong>{{ assessment.diastolic_bp }} mmHg</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Temperature</small>
+                            <strong>{{ assessment.body_temp }}°C</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Heart Rate</small>
+                            <strong>{{ assessment.heart_rate }} bpm</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">BMI</small>
+                            <strong>{{ bmi }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Weight</small>
+                            <strong>{{ assessment.weight }} kg</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="bg-light rounded p-2 text-center">
+                            <small class="text-muted d-block">Height</small>
+                            <strong>{{ assessment.height }} cm</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPLAINABLE AI — WHY THIS RESULT -->
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    Why You Got This Result
+                </h6>
+                <div class="
+                    {% if assessment.risk_level == 'High Risk' %}alert-high-risk
+                    {% elif assessment.risk_level == 'Mid Risk' %}alert-mid-risk
+                    {% else %}alert-low-risk{% endif %}
+                    rounded p-3 mb-4">
+                    {% for reason in explanation.reasons %}
+                    <div class="d-flex align-items-start mb-2">
+                        <i class="bi bi-arrow-right-circle-fill me-2 mt-1
+                            {% if assessment.risk_level == 'High Risk' %}
+                                text-danger
+                            {% elif assessment.risk_level == 'Mid Risk' %}
+                                text-warning
+                            {% else %}
+                                text-success
+                            {% endif %}">
+                        </i>
+                        <span>{{ reason }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- AI-GENERATED PLAIN-LANGUAGE SUMMARY (Groq) -->
+                {% if ai_summary %}
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="bi bi-chat-heart me-2"></i>
+                    What This Means For You
+                </h6>
+                <div class="card mb-4 border-primary">
+                    <div class="card-body">
+                        <p class="mb-0">{{ ai_summary.patient_summary }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- WHAT TO DO AND WHAT NOT TO DO -->
+        <div class="row g-4 mb-4">
+
+            <!-- What To Do -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"
+                         style="background-color:#2E7D32;">
+                        <i class="bi bi-check-circle me-2"></i>
+                        What You Should Do
+                    </div>
+                    <div class="card-body">
+                        {% for item in explanation.what_to_do %}
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="bi bi-check-circle-fill text-success
+                                      me-2 mt-1"></i>
+                            <span>{{ item }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- What NOT To Do -->
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header"
+                         style="background-color:#C62828;">
+                        <i class="bi bi-x-circle me-2"></i>
+                        What You Should NOT Do
+                    </div>
+                    <div class="card-body">
+                        {% for item in explanation.what_not_to_do %}
+                        <div class="d-flex align-items-start mb-2">
+                            <i class="bi bi-x-circle-fill text-danger
+                                      me-2 mt-1"></i>
+                            <span>{{ item }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DOCTOR NOTE (if available) -->
+        {% if assessment.notes %}
+            {% set note = assessment.notes[0] %}
+            {% if note.note %}
+            <div class="card mb-4">
+                <div class="card-header"
+                     style="background-color:#1565C0;">
+                    <i class="bi bi-person-badge me-2"></i>
+                    Doctor's Clinical Note
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <i class="bi bi-person-circle text-primary
+                                  me-3 fs-3"></i>
+                        <div>
+                            <strong>{{ note.doctor.full_name }}</strong>
+                            {% if note.reviewed_at %}
+                            <small class="text-muted ms-2">
+                                {{ note.reviewed_at.strftime('%d %B %Y') }}
+                            </small>
+                            {% endif %}
+                            <p class="mb-0 mt-1">{{ note.note }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <!-- DISCLAIMER -->
+        <div class="alert alert-warning mb-4">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Disclaimer:</strong> This result is generated by a
+            machine learning model and is meant to support — not replace —
+            professional medical advice. Always consult a qualified
+            healthcare provider for diagnosis and treatment.
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="d-flex gap-3 flex-wrap justify-content-center mb-4">
+            <a href="{{ url_for('assessment') }}"
+               class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Assessment
+            </a>
+            <a href="{{ url_for('history') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-clock-history me-2"></i>View History
+            </a>
+            <a href="{{ url_for('patient_dashboard') }}"
+               class="btn btn-outline-primary">
+                <i class="bi bi-house me-2"></i>Dashboard
+            </a>
+            <button onclick="window.print()"
+                    class="btn btn-outline-secondary">
+                <i class="bi bi-printer me-2"></i>Print Result
+            </button>
+            <a href="/static/offline-result.html"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-wifi-off me-2"></i>View Offline
+            </a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Save result to localStorage for offline viewing
+const resultData = {
+    risk_level: "{{ assessment.risk_level }}",
+    date: "{{ assessment.submitted_at.strftime('%d %B %Y, %I:%M %p') }}",
+    age: "{{ assessment.age|int }}",
+    systolic_bp: "{{ assessment.systolic_bp }}",
+    diastolic_bp: "{{ assessment.diastolic_bp }}",
+    body_temp: "{{ assessment.body_temp }}",
+    heart_rate: "{{ assessment.heart_rate }}",
+    bmi: "{{ bmi }}",
+    weight: "{{ assessment.weight }}",
+    height: "{{ assessment.height }}",
+    reasons: {{ explanation.reasons | tojson }},
+    what_to_do: {{ explanation.what_to_do | tojson }},
+    what_not_to_do: {{ explanation.what_not_to_do | tojson }},
+    urgent: {{ 'true' if explanation.urgent else 'false' }}
+};
+localStorage.setItem('lastAssessmentResult', JSON.stringify(resultData));
+console.log('Result saved for offline viewing');
+</script>
+{% endblock %}

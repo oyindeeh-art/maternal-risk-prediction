@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}My History — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2>
+                <i class="bi bi-clock-history me-2"></i>
+                My Assessment History
+            </h2>
+            <p>All your past pregnancy risk assessments in one place</p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('assessment') }}"
+               class="btn btn-light btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>New Assessment
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if assessments %}
+
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-blue">
+                <div class="number">{{ assessments|length }}</div>
+                <div class="label">Total Assessments</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-red">
+                <div class="number">
+                    {{ assessments|selectattr('risk_level',
+                       'equalto', 'High Risk')|list|length }}
+                </div>
+                <div class="label">High Risk</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-orange">
+                <div class="number">
+                    {{ assessments|selectattr('risk_level',
+                       'equalto', 'Mid Risk')|list|length }}
+                </div>
+                <div class="label">Mid Risk</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-green">
+                <div class="number">
+                    {{ assessments|selectattr('risk_level',
+                       'equalto', 'Low Risk')|list|length }}
+                </div>
+                <div class="label">Low Risk</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment List -->
+    <div class="card">
+        <div class="card-header">
+            <i class="bi bi-list-ul me-2"></i>All Assessments
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date & Time</th>
+                            <th>Risk Level</th>
+                            <th>Systolic BP</th>
+                            <th>Diastolic BP</th>
+                            <th>Temp (°C)</th>
+                            <th>Heart Rate</th>
+                            <th>BMI</th>
+                            <th>Doctor Note</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in assessments %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>
+                                {{ a.submitted_at.strftime(
+                                   '%d/%m/%Y %H:%M') }}
+                            </td>
+                            <td>
+                                {% if a.risk_level == 'High Risk' %}
+                                    <span class="badge-high">
+                                        🔴 High Risk
+                                    </span>
+                                {% elif a.risk_level == 'Mid Risk' %}
+                                    <span class="badge-mid">
+                                        🟡 Mid Risk
+                                    </span>
+                                {% else %}
+                                    <span class="badge-low">
+                                        🟢 Low Risk
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.systolic_bp }} mmHg</td>
+                            <td>{{ a.diastolic_bp }} mmHg</td>
+                            <td>{{ a.body_temp }}°C</td>
+                            <td>{{ a.heart_rate }} bpm</td>
+                            <td>{{ a.bmi }}</td>
+                            <td>
+                                {% if a.notes and a.notes[0].note %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle
+                                           me-1"></i>Reviewed
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Pending
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_result',
+                                           assessment_id=a.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye me-1"></i>View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-clipboard2-pulse text-muted"
+               style="font-size:4rem;"></i>
+            <h4 class="mt-3 text-muted">No Assessments Yet</h4>
+            <p class="text-muted mb-4">
+                You have not done any assessment yet.
+                Start your first one now.
+            </p>
+            <a href="{{ url_for('assessment') }}"
+               class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>
+                Do Your First Assessment
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

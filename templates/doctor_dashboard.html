@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2>
+                <i class="bi bi-speedometer2 me-2"></i>
+                Doctor Dashboard
+            </h2>
+            <p>
+                <i class="bi bi-hospital me-1"></i>
+                {{ current_user.hospital }}
+            </p>
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <a href="{{ url_for('doctor_notifications') }}"
+               class="btn btn-danger">
+                <i class="bi bi-bell-fill me-2"></i>
+                Urgent
+                {% if unreviewed_count > 0 %}
+                <span class="badge bg-white text-danger ms-1">
+                    {{ unreviewed_count }}
+                </span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('patient_list') }}"
+               class="btn btn-light">
+                <i class="bi bi-people me-2"></i>All Patients
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-blue">
+            <div class="number">{{ total_patients }}</div>
+            <div class="label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-red">
+            <div class="number">{{ high_risk_count }}</div>
+            <div class="label">High Risk</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-orange">
+            <div class="number">{{ mid_risk_count }}</div>
+            <div class="label">Mid Risk</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card stat-green">
+            <div class="number">{{ low_risk_count }}</div>
+            <div class="label">Low Risk</div>
+        </div>
+    </div>
+</div>
+
+<!-- Urgent Unreviewed High Risk -->
+{% if unreviewed_high_risk %}
+<div class="card mb-4">
+    <div class="card-header"
+         style="background-color:#C62828;">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Urgent — Unreviewed High Risk Patients
+        <span class="badge bg-white text-danger ms-2">
+            {{ unreviewed_high_risk|length }}
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Date Submitted</th>
+                        <th>Systolic BP</th>
+                        <th>Diastolic BP</th>
+                        <th>BMI</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in unreviewed_high_risk %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-person-circle
+                                      text-danger me-2"></i>
+                            {{ p.User.full_name }}
+                        </td>
+                        <td>
+                            {{ p.Assessment.submitted_at.strftime(
+                               '%d/%m/%Y %H:%M') }}
+                        </td>
+                        <td>{{ p.Assessment.systolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.diastolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.bmi }}</td>
+                        <td>
+                            <a href="{{ url_for('patient_detail',
+                                       patient_id=p.User.id) }}"
+                               class="btn btn-sm btn-danger">
+                                <i class="bi bi-eye me-1"></i>
+                                Review Now
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- My Patients -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-person-heart me-2"></i>
+        My Patients
+        <span class="badge bg-white text-primary ms-2">
+            {{ my_patients|length }}
+        </span>
+    </div>
+    <div class="card-body p-0">
+        {% if my_patients %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Date Submitted</th>
+                        <th>Risk Level</th>
+                        <th>Systolic BP</th>
+                        <th>Diastolic BP</th>
+                        <th>BMI</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in my_patients %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-person-circle
+                                      text-primary me-2"></i>
+                            {{ p.User.full_name }}
+                        </td>
+                        <td>
+                            {{ p.Assessment.submitted_at.strftime(
+                               '%d/%m/%Y %H:%M') }}
+                        </td>
+                        <td>
+                            {% if p.Assessment.risk_level == 'High Risk' %}
+                                <span class="badge-high">🔴 High Risk</span>
+                            {% elif p.Assessment.risk_level == 'Mid Risk' %}
+                                <span class="badge-mid">🟡 Mid Risk</span>
+                            {% else %}
+                                <span class="badge-low">🟢 Low Risk</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.Assessment.systolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.diastolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.bmi }}</td>
+                        <td>
+                            <a href="{{ url_for('patient_detail',
+                                       patient_id=p.User.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-person-dash"
+               style="font-size:2.5rem;"></i>
+            <p class="mt-2 mb-0">
+                No patients have selected you as their
+                preferred doctor yet.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- All Hospital Patients -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between
+                align-items-center">
+        <span>
+            <i class="bi bi-people me-2"></i>
+            All Hospital Patients
+        </span>
+        <a href="{{ url_for('patient_list') }}"
+           class="btn btn-sm btn-outline-light">
+            View All
+        </a>
+    </div>
+    <div class="card-body p-0">
+        {% if all_patients %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Date Submitted</th>
+                        <th>Risk Level</th>
+                        <th>Systolic BP</th>
+                        <th>Diastolic BP</th>
+                        <th>BMI</th>
+                        <th>Reviewed</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in all_patients[:10] %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-person-circle
+                                      text-primary me-2"></i>
+                            {{ p.User.full_name }}
+                        </td>
+                        <td>
+                            {{ p.Assessment.submitted_at.strftime(
+                               '%d/%m/%Y %H:%M') }}
+                        </td>
+                        <td>
+                            {% if p.Assessment.risk_level == 'High Risk' %}
+                                <span class="badge-high">🔴 High Risk</span>
+                            {% elif p.Assessment.risk_level == 'Mid Risk' %}
+                                <span class="badge-mid">🟡 Mid Risk</span>
+                            {% else %}
+                                <span class="badge-low">🟢 Low Risk</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.Assessment.systolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.diastolic_bp }} mmHg</td>
+                        <td>{{ p.Assessment.bmi }}</td>
+                        <td>
+                            {% if p.Assessment.notes and
+                                  p.Assessment.notes[0].reviewed %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1">
+                                    </i>Yes
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    Pending
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('patient_detail',
+                                       patient_id=p.User.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="bi bi-people"
+               style="font-size:2.5rem;"></i>
+            <p class="mt-2 mb-0">
+                No patients from your hospital yet.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

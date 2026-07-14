@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2>
+                <i class="bi bi-heart-pulse me-2"></i>
+                Welcome, {{ current_user.full_name.split()[0] }}
+            </h2>
+            <p>
+                <i class="bi bi-hospital me-1"></i>{{ current_user.hospital }}
+            </p>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('assessment') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-clipboard2-pulse me-2"></i>New Assessment
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Last Result + Preferred Doctor -->
+<div class="row g-4 mb-4">
+
+    <!-- Last Assessment Result -->
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-activity me-2"></i>Your Last Assessment
+            </div>
+            <div class="card-body">
+                {% if last_assessment %}
+                    <div class="
+                        {% if last_assessment.risk_level == 'High Risk' %}alert-high-risk
+                        {% elif last_assessment.risk_level == 'Mid Risk' %}alert-mid-risk
+                        {% else %}alert-low-risk{% endif %} mb-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h4 class="mb-1 fw-bold">
+                                    {% if last_assessment.risk_level == 'High Risk' %}
+                                        🔴 {{ last_assessment.risk_level }}
+                                    {% elif last_assessment.risk_level == 'Mid Risk' %}
+                                        🟡 {{ last_assessment.risk_level }}
+                                    {% else %}
+                                        🟢 {{ last_assessment.risk_level }}
+                                    {% endif %}
+                                </h4>
+                                <small class="text-muted">
+                                    {{ last_assessment.submitted_at.strftime('%d %B %Y, %I:%M %p') }}
+                                </small>
+                            </div>
+                            <a href="{{ url_for('view_result', assessment_id=last_assessment.id) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Vitals Summary -->
+                    <div class="row g-2">
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Systolic BP</small>
+                                <strong>{{ last_assessment.systolic_bp }} mmHg</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Diastolic BP</small>
+                                <strong>{{ last_assessment.diastolic_bp }} mmHg</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">BMI</small>
+                                <strong>{{ last_assessment.bmi }}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Heart Rate</small>
+                                <strong>{{ last_assessment.heart_rate }} bpm</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Note if available -->
+                    {% if last_assessment.notes %}
+                        {% set note = last_assessment.notes[0] %}
+                        {% if note.note %}
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="bi bi-person-badge me-2"></i>
+                            <strong>Doctor's Note</strong>
+                            <span class="text-muted ms-2">({{ note.doctor.full_name }})</span>
+                            <p class="mb-0 mt-1">{{ note.note }}</p>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-clipboard2-pulse text-muted"
+                           style="font-size:3rem;"></i>
+                        <p class="text-muted mt-3 mb-3">
+                            You have not done any assessment yet.
+                        </p>
+                        <a href="{{ url_for('assessment') }}"
+                           class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Do Your First Assessment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Preferred Doctor -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-person-badge me-2"></i>My Doctor
+            </div>
+            <div class="card-body">
+                {% if preferred_doctor %}
+                    <div class="text-center py-2">
+                        <i class="bi bi-person-circle text-primary"
+                           style="font-size:3rem;"></i>
+                        <h5 class="mt-2 mb-1 fw-bold">
+                            Dr. {{ preferred_doctor.full_name }}
+                        </h5>
+                        <p class="text-muted small mb-3">
+                            {{ preferred_doctor.hospital }}
+                        </p>
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle me-1"></i>Monitoring You
+                        </span>
+                    </div>
+                {% else %}
+                    <div class="text-center py-2">
+                        <i class="bi bi-person-dash text-muted"
+                           style="font-size:3rem;"></i>
+                        <p class="text-muted small mt-2 mb-3">
+                            No preferred doctor selected. All doctors from your
+                            hospital can still see your results.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <!-- Update Preferred Doctor -->
+                <hr>
+                <form method="POST"
+                      action="{{ url_for('update_preferred_doctor') }}">
+                    <label class="form-label small fw-bold">
+                        Update Preferred Doctor
+                    </label>
+                    <select name="preferred_doctor_id"
+                            class="form-select form-select-sm mb-2"
+                            id="doctorSelectDash">
+                        <option value="">-- No preferred doctor --</option>
+                    </select>
+                    <div class="d-grid">
+                        <button type="submit"
+                                class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-save me-1"></i>Update
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assessment History -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history me-2"></i>Assessment History</span>
+        <a href="{{ url_for('history') }}"
+           class="btn btn-sm btn-outline-light">View All</a>
+    </div>
+    <div class="card-body p-0">
+        {% if assessments %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Risk Level</th>
+                            <th>Systolic BP</th>
+                            <th>Diastolic BP</th>
+                            <th>BMI</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in assessments[:5] %}
+                        <tr>
+                            <td>
+                                {{ a.submitted_at.strftime('%d/%m/%Y %H:%M') }}
+                            </td>
+                            <td>
+                                {% if a.risk_level == 'High Risk' %}
+                                    <span class="badge-high">🔴 High Risk</span>
+                                {% elif a.risk_level == 'Mid Risk' %}
+                                    <span class="badge-mid">🟡 Mid Risk</span>
+                                {% else %}
+                                    <span class="badge-low">🟢 Low Risk</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ a.systolic_bp }} mmHg</td>
+                            <td>{{ a.diastolic_bp }} mmHg</td>
+                            <td>{{ a.bmi }}</td>
+                            <td>
+                                <a href="{{ url_for('view_result',
+                                           assessment_id=a.id) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted">
+                <p>No assessments yet.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load doctors from patient's hospital for the update dropdown
+    const hospital = "{{ current_user.hospital }}";
+    const currentDoctorId = "{{ current_user.preferred_doctor_id or '' }}";
+
+    fetch(`/api/doctors/${encodeURIComponent(hospital)}`)
+        .then(response => response.json())
+        .then(doctors => {
+            const select = document.getElementById('doctorSelectDash');
+            doctors.forEach(doc => {
+                const option = document.createElement('option');
+                option.value = doc.id;
+                option.text = `Dr. ${doc.name}`;
+                if (String(doc.id) === currentDoctorId) {
+                    option.selected = true;
+                }
+                select.appendChild(option);
+            });
+        });
+</script>
+{% endblock %}

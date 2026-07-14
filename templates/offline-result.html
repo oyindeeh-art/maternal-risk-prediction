@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Last Result — Maternal Risk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --blue-dark: #1565C0;
+            --blue-main: #1976D2;
+        }
+        body { background-color: #F0F7FF; font-family: 'Segoe UI', sans-serif; }
+        .navbar { background-color: var(--blue-dark) !important; }
+        .navbar-brand { color: white !important; font-weight: 700; }
+        .alert-high-risk {
+            background-color: #FFEBEE;
+            border-left: 5px solid #C62828;
+            border-radius: 8px; padding: 16px;
+        }
+        .alert-mid-risk {
+            background-color: #FFF8E1;
+            border-left: 5px solid #F57F17;
+            border-radius: 8px; padding: 16px;
+        }
+        .alert-low-risk {
+            background-color: #E8F5E9;
+            border-left: 5px solid #2E7D32;
+            border-radius: 8px; padding: 16px;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(21,101,192,0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: var(--blue-dark);
+            color: white;
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+            padding: 14px 20px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container">
+        <span class="navbar-brand">
+            <i class="bi bi-heart-pulse-fill me-2"></i>
+            Maternal Risk <span style="color:#90CAF9">Prediction System</span>
+        </span>
+        <span class="text-white-50 small">
+            <i class="bi bi-wifi-off me-1"></i>Offline Mode
+        </span>
+    </div>
+</nav>
+
+<div class="container my-4">
+    <div class="alert alert-warning text-center mb-4">
+        <i class="bi bi-wifi-off me-2"></i>
+        <strong>You are offline.</strong> Showing your last saved assessment result.
+        Connect to internet to view full history and doctor notes.
+    </div>
+
+    <div id="resultContent"></div>
+
+    <div id="noResult" style="display:none;" class="text-center py-5">
+        <i class="bi bi-clipboard2-x text-muted" style="font-size:4rem;"></i>
+        <h4 class="mt-3 text-muted">No Saved Result Found</h4>
+        <p class="text-muted">
+            You need to view at least one result while online
+            before it can be saved for offline access.
+        </p>
+    </div>
+</div>
+
+<script>
+    const data = JSON.parse(localStorage.getItem('lastAssessmentResult'));
+
+    if (!data) {
+        document.getElementById('noResult').style.display = 'block';
+    } else {
+        const riskClass = data.risk_level === 'High Risk'
+            ? 'alert-high-risk' : data.risk_level === 'Mid Risk'
+            ? 'alert-mid-risk' : 'alert-low-risk';
+
+        const emoji = data.risk_level === 'High Risk' ? '🔴'
+            : data.risk_level === 'Mid Risk' ? '🟡' : '🟢';
+
+        const urgentHTML = data.urgent ? `
+            <div class="alert alert-danger text-center mb-4 p-4">
+                <h4 class="fw-bold">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    URGENT — Please Visit The Hospital Immediately!
+                </h4>
+                <p class="mb-0">Your vital signs indicate a HIGH RISK pregnancy condition.</p>
+            </div>` : '';
+
+        const reasonsHTML = data.reasons.map(r => `
+            <div class="d-flex align-items-start mb-2">
+                <i class="bi bi-arrow-right-circle-fill me-2 mt-1
+                    ${data.risk_level === 'High Risk' ? 'text-danger' :
+                      data.risk_level === 'Mid Risk' ? 'text-warning' :
+                      'text-success'}"></i>
+                <span>${r}</span>
+            </div>`).join('');
+
+        const todoHTML = data.what_to_do.map(item => `
+            <div class="d-flex align-items-start mb-2">
+                <i class="bi bi-check-circle-fill text-success me-2 mt-1"></i>
+                <span>${item}</span>
+            </div>`).join('');
+
+        const notodoHTML = data.what_not_to_do.map(item => `
+            <div class="d-flex align-items-start mb-2">
+                <i class="bi bi-x-circle-fill text-danger me-2 mt-1"></i>
+                <span>${item}</span>
+            </div>`).join('');
+
+        document.getElementById('resultContent').innerHTML = `
+            ${urgentHTML}
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <span><i class="bi bi-clipboard2-pulse me-2"></i>Your Last Assessment Result</span>
+                    <small>${data.date}</small>
+                </div>
+                <div class="card-body">
+                    <div class="text-center py-3 mb-4 ${riskClass} rounded">
+                        <div style="font-size:3.5rem;">${emoji}</div>
+                        <h2 class="fw-bold mt-2 mb-1">${data.risk_level}</h2>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mb-3">
+                        <i class="bi bi-activity me-2"></i>Your Vital Signs
+                    </h6>
+                    <div class="row g-2 mb-4">
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Age</small>
+                                <strong>${data.age} yrs</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Systolic BP</small>
+                                <strong>${data.systolic_bp} mmHg</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Diastolic BP</small>
+                                <strong>${data.diastolic_bp} mmHg</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Temperature</small>
+                                <strong>${data.body_temp}°C</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Heart Rate</small>
+                                <strong>${data.heart_rate} bpm</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">BMI</small>
+                                <strong>${data.bmi}</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Weight</small>
+                                <strong>${data.weight} kg</strong>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-4">
+                            <div class="bg-light rounded p-2 text-center">
+                                <small class="text-muted d-block">Height</small>
+                                <strong>${data.height} cm</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-primary mb-3">
+                        <i class="bi bi-lightbulb me-2"></i>Why You Got This Result
+                    </h6>
+                    <div class="${riskClass} rounded p-3 mb-4">
+                        ${reasonsHTML}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header" style="background-color:#2E7D32;">
+                            <i class="bi bi-check-circle me-2"></i>What You Should Do
+                        </div>
+                        <div class="card-body">${todoHTML}</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header" style="background-color:#C62828;">
+                            <i class="bi bi-x-circle me-2"></i>What You Should NOT Do
+                        </div>
+                        <div class="card-body">${notodoHTML}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>Disclaimer:</strong> This result is generated by a machine
+                learning model and is meant to support — not replace — professional
+                medical advice. Always consult a qualified healthcare provider.
+            </div>`;
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

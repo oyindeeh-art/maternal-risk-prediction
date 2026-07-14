@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+
+{% block title %}Home — Maternal Risk Prediction System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        min-height: 88vh;
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, #E3F2FD 0%, #FFFFFF 100%);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-top: -16px;
+    }
+
+    .hero-text h1 {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: #1565C0;
+        line-height: 1.2;
+    }
+
+    .hero-text h1 span {
+        color: #E53935;
+    }
+
+    .hero-text p {
+        font-size: 1.05rem;
+        color: #455A64;
+        line-height: 1.7;
+        margin: 20px 0;
+    }
+
+    .hero-image img {
+        width: 100%;
+        max-height: 520px;
+        object-fit: cover;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(21, 101, 192, 0.2);
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        box-shadow: 0 2px 12px rgba(21, 101, 192, 0.1);
+        height: 100%;
+        transition: transform 0.2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .feature-icon {
+        font-size: 2.5rem;
+        color: #1565C0;
+        margin-bottom: 14px;
+    }
+
+    .feature-card h5 {
+        font-weight: 700;
+        color: #1A237E;
+        margin-bottom: 10px;
+    }
+
+    .feature-card p {
+        color: #546E7A;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .how-section {
+        background: linear-gradient(135deg, #1565C0, #1976D2);
+        border-radius: 16px;
+        padding: 50px 40px;
+        color: white;
+        margin: 40px 0;
+    }
+
+    .how-section h2 {
+        font-weight: 800;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .step-card {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .step-number {
+        width: 52px;
+        height: 52px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin: 0 auto 14px;
+        border: 2px solid rgba(255,255,255,0.4);
+    }
+
+    .step-card h5 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .step-card p {
+        font-size: 0.9rem;
+        opacity: 0.85;
+        margin: 0;
+    }
+
+    .cta-section {
+        background: #E3F2FD;
+        border-radius: 16px;
+        padding: 50px;
+        text-align: center;
+        margin: 40px 0;
+    }
+
+    .cta-section h2 {
+        font-weight: 800;
+        color: #1565C0;
+        margin-bottom: 14px;
+    }
+
+    .cta-section p {
+        color: #455A64;
+        font-size: 1.05rem;
+        margin-bottom: 28px;
+    }
+
+    @media (max-width: 768px) {
+        .hero-text h1 { font-size: 1.8rem; }
+        .hero-image { margin-top: 30px; }
+        .how-section { padding: 30px 20px; }
+        .cta-section { padding: 30px 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO SECTION ── -->
+<section class="hero-section px-4 px-lg-5 py-5">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <!-- Left: Text -->
+            <div class="col-lg-6 hero-text">
+                <h1>
+                    Know Your <span>Pregnancy Risk</span>
+                    From The Comfort of Home
+                </h1>
+                <p>
+                    The Maternal Risk Prediction System uses advanced machine learning
+                    to assess your pregnancy risk level based on your vital signs —
+                    instantly, accurately, and with clear explanations of what it means
+                    for you and your baby.
+                </p>
+                <p>
+                    Designed specifically for women in <strong>Ondo State, Nigeria</strong>,
+                    our system helps you stay informed and connected to your healthcare
+                    provider — anytime, anywhere.
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-heart-pulse me-2"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </a>
+                </div>
+
+                <!-- Trust badges -->
+                <div class="d-flex gap-4 mt-4 flex-wrap">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-primary fs-5"></i>
+                        <small class="text-muted">WHO Guidelines</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-phone text-primary fs-5"></i>
+                        <small class="text-muted">Works on Mobile</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-people text-primary fs-5"></i>
+                        <small class="text-muted">Doctor Monitored</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Pregnant Woman Image -->
+            <div class="col-lg-6 hero-image mt-4 mt-lg-0">
+                <img src="{{ url_for('static', filename='images/pregnant_woman.jpg') }}"
+                     alt="Smiling pregnant woman"
+                     onerror="this.src='https://images.unsplash.com/photo-1544126592-807ade215a0b?w=600&q=80'">
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ── FEATURES SECTION ── -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-2" style="color:#1565C0;">
+            Why Use This System?
+        </h2>
+        <p class="text-center text-muted mb-5">
+            Built for Nigerian mothers, powered by local Ondo State data
+        </p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+                    <h5>Instant Risk Assessment</h5>
+                    <p>Enter your vital signs and get your pregnancy risk level in seconds — High, Mid, or Low Risk — with full explanation.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+                    <h5>Explainable AI</h5>
+                    <p>We don't just tell you your risk — we explain exactly which vital sign triggered it and what you should do next.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <h5>Doctor Monitoring</h5>
+                    <p>Your doctor can monitor your results remotely and add clinical notes directly to your assessment.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-phone"></i>
+                    </div>
+                    <h5>Works on Any Device</h5>
+                    <p>Use it on your phone, tablet, or computer. Install it like an app on your home screen — no Play Store needed.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>WHO-Based Guidelines</h5>
+                    <p>Our risk rules are based on World Health Organization antenatal care guidelines, validated for Ondo State.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h5>Track Your History</h5>
+                    <p>View all your past assessments in one place and track how your vitals change throughout your pregnancy.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how-section">
+    <div class="container">
+        <h2><i class="bi bi-question-circle me-2"></i>How It Works</h2>
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h5>Register</h5>
+                    <p>Create your free account as a patient or doctor</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h5>Enter Vitals</h5>
+                    <p>Input your age, blood pressure, temperature and other measurements</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h5>Get Result</h5>
+                    <p>Receive your risk level instantly with full AI explanation</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h5>Stay Safe</h5>
+                    <p>Your doctor monitors your results and guides you remotely</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CALL TO ACTION ── -->
+<section class="cta-section">
+    <div class="container">
+        <h2><i class="bi bi-heart-pulse me-2"></i>Start Protecting Your Pregnancy Today</h2>
+        <p>Join other women in Ondo State who are taking charge of their maternal health.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+            <i class="bi bi-person-plus me-2"></i>Create Free Account
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </a>
+    </div>
+</section>
+
+{% endblock %}

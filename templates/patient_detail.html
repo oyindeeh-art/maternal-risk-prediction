@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Detail — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2>
+                <i class="bi bi-person-circle me-2"></i>
+                {{ patient.full_name }}
+            </h2>
+            <p>
+                <i class="bi bi-hospital me-1"></i>
+                {{ patient.hospital }}
+                {% if patient.phone %}
+                &nbsp;|&nbsp;
+                <i class="bi bi-phone me-1"></i>
+                {{ patient.phone }}
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <a href="{{ url_for('patient_list') }}"
+               class="btn btn-light">
+                <i class="bi bi-arrow-left me-2"></i>
+                All Patients
+            </a>
+            <a href="{{ url_for('doctor_dashboard') }}"
+               class="btn btn-light">
+                <i class="bi bi-speedometer2 me-2"></i>
+                Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if assessments_with_explanation %}
+
+    <!-- Patient Summary Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-blue">
+                <div class="number">
+                    {{ assessments_with_explanation|length }}
+                </div>
+                <div class="label">Total Assessments</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-red">
+                <div class="number">
+                    {{ assessments_with_explanation|selectattr(
+                       'assessment.risk_level', 'equalto',
+                       'High Risk')|list|length }}
+                </div>
+                <div class="label">High Risk</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-orange">
+                <div class="number">
+                    {{ assessments_with_explanation|selectattr(
+                       'assessment.risk_level', 'equalto',
+                       'Mid Risk')|list|length }}
+                </div>
+                <div class="label">Mid Risk</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-green">
+                <div class="number">
+                    {{ assessments_with_explanation|selectattr(
+                       'assessment.risk_level', 'equalto',
+                       'Low Risk')|list|length }}
+                </div>
+                <div class="label">Low Risk</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Each Assessment -->
+    {% for item in assessments_with_explanation %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between
+                    align-items-center">
+            <span>
+                {% if item.assessment.risk_level == 'High Risk' %}
+                    🔴
+                {% elif item.assessment.risk_level == 'Mid Risk' %}
+                    🟡
+                {% else %}
+                    🟢
+                {% endif %}
+                Assessment #{{ loop.index }} —
+                {{ item.assessment.risk_level }}
+            </span>
+            <small>
+                {{ item.assessment.submitted_at.strftime(
+                   '%d %B %Y, %I:%M %p') }}
+            </small>
+        </div>
+        <div class="card-body">
+
+            <!-- Vitals -->
+            <h6 class="fw-bold text-primary mb-3">
+                <i class="bi bi-activity me-2"></i>Vital Signs
+            </h6>
+            <div class="row g-2 mb-4">
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">Age</small>
+                        <strong>
+                            {{ item.assessment.age|int }} yrs
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">
+                            Systolic BP
+                        </small>
+                        <strong>
+                            {{ item.assessment.systolic_bp }} mmHg
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">
+                            Diastolic BP
+                        </small>
+                        <strong>
+                            {{ item.assessment.diastolic_bp }} mmHg
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">Temp</small>
+                        <strong>
+                            {{ item.assessment.body_temp }}°C
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">
+                            Heart Rate
+                        </small>
+                        <strong>
+                            {{ item.assessment.heart_rate }} bpm
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">BMI</small>
+                        <strong>{{ item.assessment.bmi }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">Weight</small>
+                        <strong>
+                            {{ item.assessment.weight }} kg
+                        </strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="bg-light rounded p-2 text-center">
+                        <small class="text-muted d-block">Height</small>
+                        <strong>
+                            {{ item.assessment.height }} cm
+                        </strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Explanation -->
+            <h6 class="fw-bold text-primary mb-3">
+                <i class="bi bi-lightbulb me-2"></i>
+                AI Explanation
+            </h6>
+            <div class="
+                {% if item.assessment.risk_level == 'High Risk' %}
+                    alert-high-risk
+                {% elif item.assessment.risk_level == 'Mid Risk' %}
+                    alert-mid-risk
+                {% else %}
+                    alert-low-risk
+                {% endif %}
+                rounded p-3 mb-4">
+                {% for reason in item.explanation.reasons %}
+                <div class="d-flex align-items-start mb-2">
+                    <i class="bi bi-arrow-right-circle-fill me-2 mt-1
+                        {% if item.assessment.risk_level == 'High Risk' %}
+                            text-danger
+                        {% elif item.assessment.risk_level == 'Mid Risk' %}
+                            text-warning
+                        {% else %}
+                            text-success
+                        {% endif %}">
+                    </i>
+                    <span>{{ reason }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- AI CLINICAL SUMMARY (Groq) -->
+            {% if item.doctor_ai_summary %}
+            <h6 class="fw-bold text-primary mb-3">
+                <i class="bi bi-file-medical me-2"></i>
+                AI Clinical Summary
+            </h6>
+            <div class="card mb-4 border-info">
+                <div class="card-body">
+                    <p class="mb-1">{{ item.doctor_ai_summary }}</p>
+                    <small class="text-muted">
+                        Generated by AI — for reference only, not a
+                        diagnostic replacement.
+                    </small>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Doctor Note Section -->
+            <h6 class="fw-bold text-primary mb-3">
+                <i class="bi bi-person-badge me-2"></i>
+                Clinical Note
+            </h6>
+
+            {% if item.note and item.note.note %}
+            <!-- Existing Note -->
+            <div class="alert alert-info mb-3">
+                <div class="d-flex align-items-start">
+                    <i class="bi bi-person-circle text-primary
+                              me-2 fs-4"></i>
+                    <div>
+                        <strong>{{ item.note.doctor.full_name }}</strong>
+                        {% if item.note.reviewed_at %}
+                        <small class="text-muted ms-2">
+                            {{ item.note.reviewed_at.strftime(
+                               '%d %B %Y') }}
+                        </small>
+                        {% endif %}
+                        {% if item.note.reviewed %}
+                        <span class="badge bg-success ms-2">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Reviewed
+                        </span>
+                        {% endif %}
+                        <p class="mb-0 mt-1">{{ item.note.note }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Add / Update Note Form -->
+            <form method="POST"
+                  action="{{ url_for('add_note',
+                             assessment_id=item.assessment.id) }}">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        {% if item.note %}
+                            Update Clinical Note
+                        {% else %}
+                            Add Clinical Note
+                        {% endif %}
+                    </label>
+                    <textarea name="note" class="form-control"
+                              rows="3"
+                              placeholder="Write your clinical observations and recommendations for this patient...">{{ item.note.note if item.note and item.note.note else '' }}</textarea>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="reviewed" id="reviewed_{{
+                               item.assessment.id }}"
+                               {% if item.note and item.note.reviewed %}
+                               checked{% endif %}>
+                        <label class="form-check-label fw-bold"
+                               for="reviewed_{{ item.assessment.id }}">
+                            Mark as Reviewed
+                        </label>
+                    </div>
+                    <button type="submit"
+                            class="btn btn-primary btn-sm">
+                        <i class="bi bi-save me-1"></i>
+                        Save Note
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+    {% endfor %}
+
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-clipboard2-pulse"
+               style="font-size:3rem;"></i>
+            <h5 class="mt-3">No Assessments Yet</h5>
+            <p class="mb-0">
+                This patient has not submitted any assessment yet.
+            </p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

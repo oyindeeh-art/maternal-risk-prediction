@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}New Assessment — Maternal Risk Prediction System{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+
+        <div class="page-header text-center mb-4">
+            <h2><i class="bi bi-clipboard2-pulse me-2"></i>New Assessment</h2>
+            <p>Enter your current vital signs to check your pregnancy risk level</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-heart-pulse me-2"></i>Vital Signs Form
+            </div>
+            <div class="card-body p-4">
+
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Please enter accurate measurements. If you are unsure of
+                    any value, measure it carefully before entering.
+                </div>
+
+                <form method="POST" action="{{ url_for('assessment') }}">
+
+                    <div class="row g-3">
+
+                        <!-- Age -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-calendar me-1"></i>
+                                Age (years) *
+                            </label>
+                            <input type="number" name="age"
+                                   class="form-control"
+                                   placeholder="e.g. 28"
+                                   min="10" max="60" step="1" required>
+                            <small class="text-muted">
+                                Your current age in years
+                            </small>
+                        </div>
+
+                        <!-- Systolic BP -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-activity me-1"></i>
+                                Systolic Blood Pressure (mmHg) *
+                            </label>
+                            <input type="number" name="systolic_bp"
+                                   class="form-control"
+                                   placeholder="e.g. 120"
+                                   min="60" max="200" step="1" required>
+                            <small class="text-muted">
+                                The top/higher number on your BP reading
+                            </small>
+                        </div>
+
+                        <!-- Diastolic BP -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-activity me-1"></i>
+                                Diastolic Blood Pressure (mmHg) *
+                            </label>
+                            <input type="number" name="diastolic_bp"
+                                   class="form-control"
+                                   placeholder="e.g. 80"
+                                   min="40" max="150" step="1" required>
+                            <small class="text-muted">
+                                The bottom/lower number on your BP reading
+                            </small>
+                        </div>
+
+                        <!-- Body Temperature -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-thermometer-half me-1"></i>
+                                Body Temperature (°C) *
+                            </label>
+                            <input type="number" name="body_temp"
+                                   class="form-control"
+                                   placeholder="e.g. 37.0"
+                                   min="34" max="42" step="0.1" required>
+                            <small class="text-muted">
+                                Normal is 36.1°C – 37.2°C. Use a thermometer.
+                            </small>
+                        </div>
+
+                        <!-- Heart Rate -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-heart-pulse me-1"></i>
+                                Heart Rate (bpm) *
+                            </label>
+                            <input type="number" name="heart_rate"
+                                   class="form-control"
+                                   placeholder="e.g. 75"
+                                   min="40" max="160" step="1" required>
+                            <small class="text-muted">
+                                Count your pulse for 60 seconds
+                            </small>
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-speedometer me-1"></i>
+                                Weight (kg) *
+                            </label>
+                            <input type="number" name="weight"
+                                   class="form-control"
+                                   placeholder="e.g. 65"
+                                   min="30" max="200"
+                                   step="0.1" required
+                                   oninput="calculateBMI()">
+                            <small class="text-muted">
+                                Your current weight in kilograms
+                            </small>
+                        </div>
+
+                        <!-- Height -->
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                <i class="bi bi-rulers me-1"></i>
+                                Height (cm) *
+                            </label>
+                            <input type="number" name="height"
+                                   class="form-control"
+                                   placeholder="e.g. 162"
+                                   min="100" max="220"
+                                   step="0.1" required
+                                   oninput="calculateBMI()">
+                            <small class="text-muted">
+                                Your height in centimetres (e.g. 162)
+                            </small>
+                        </div>
+
+                        <!-- BMI Display -->
+                        <div class="col-12">
+                            <div class="bg-light rounded p-3"
+                                 id="bmiDisplay" style="display:none;">
+                                <div class="d-flex align-items-center
+                                            justify-content-between">
+                                    <div>
+                                        <strong>
+                                            <i class="bi bi-calculator
+                                               me-2 text-primary"></i>
+                                            Your Calculated BMI:
+                                        </strong>
+                                        <span id="bmiValue"
+                                              class="fs-4 fw-bold
+                                              text-primary ms-2"></span>
+                                    </div>
+                                    <span id="bmiCategory"
+                                          class="badge fs-6"></span>
+                                </div>
+                                <small class="text-muted mt-1 d-block">
+                                    BMI is automatically calculated from
+                                    your weight and height
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid mt-4">
+                        <button type="submit"
+                                class="btn btn-primary btn-lg">
+                            <i class="bi bi-search me-2"></i>
+                            Check My Risk Level
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <!-- Help Card -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="bi bi-question-circle me-2"></i>
+                How to Measure Your Vitals at Home
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">
+                            <i class="bi bi-activity me-1"></i>
+                            Blood Pressure
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Use a blood pressure cuff (BP monitor). Sit
+                            quietly for 5 minutes first. The top number
+                            is Systolic, the bottom is Diastolic.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">
+                            <i class="bi bi-thermometer-half me-1"></i>
+                            Temperature
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Use a digital thermometer or smartwatch.
+                            Normal pregnancy temperature is
+                            36.1°C – 37.2°C. Fever is ≥ 38°C.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">
+                            <i class="bi bi-heart-pulse me-1"></i>
+                            Heart Rate
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Place two fingers on your wrist (inner side)
+                            or neck, or use a smartwatch. Count beats for
+                            60 seconds. Normal pregnancy range is
+                            60–100 bpm.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-primary">
+                            <i class="bi bi-speedometer me-1"></i>
+                            Weight & Height
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Use a bathroom scale for weight (kg) and a
+                            tape measure for height (cm), or your weight
+                            from your last antenatal visit. BMI will be
+                            calculated automatically.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function calculateBMI() {
+        const weight = parseFloat(
+            document.querySelector('input[name="weight"]').value);
+        const heightCm = parseFloat(
+            document.querySelector('input[name="height"]').value);
+
+        if (weight && heightCm && heightCm > 0) {
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            document.getElementById('bmiDisplay').style.display = 'block';
+            document.getElementById('bmiValue').textContent = bmi;
+
+            const catEl = document.getElementById('bmiCategory');
+            if (bmi < 18.5) {
+                catEl.textContent = 'Underweight';
+                catEl.className = 'badge bg-warning fs-6';
+            } else if (bmi < 25) {
+                catEl.textContent = 'Normal';
+                catEl.className = 'badge bg-success fs-6';
+            } else if (bmi < 30) {
+                catEl.textContent = 'Overweight';
+                catEl.className = 'badge bg-warning fs-6';
+            } else if (bmi < 35) {
+                catEl.textContent = 'Obese';
+                catEl.className = 'badge bg-danger fs-6';
+            } else {
+                catEl.textContent = 'Severely Obese';
+                catEl.className = 'badge bg-danger fs-6';
+            }
+        } else {
+            document.getElementById('bmiDisplay').style.display = 'none';
+        }
+    }
+</script>
+{% endblock %}
