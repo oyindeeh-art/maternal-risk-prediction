@@ -1,11 +1,8 @@
 // Maternal Risk Prediction System — Service Worker
 // Enables PWA offline capability
-
 const CACHE_NAME = 'maternal-risk-v1';
 const STATIC_ASSETS = [
     '/',
-    '/patient/dashboard',
-    '/patient/assessment',
     '/static/manifest.json',
     '/static/offline-result.html',
 ];
@@ -14,12 +11,17 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
             console.log('Service Worker: Caching static assets');
-            return cache.addAll(STATIC_ASSETS);
+            return Promise.all(
+                STATIC_ASSETS.map(url =>
+                    cache.add(url).catch(err => {
+                        console.warn(`Service Worker: Failed to cache ${url}`, err);
+                    })
+                )
+            );
         })
     );
     self.skipWaiting();
 });
-
 // Activate — clean up old caches
 self.addEventListener('activate', event => {
     event.waitUntil(
@@ -33,12 +35,10 @@ self.addEventListener('activate', event => {
     );
     self.clients.claim();
 });
-
 // Fetch — serve from cache when offline
 self.addEventListener('fetch', event => {
     // Only cache GET requests
     if (event.request.method !== 'GET') return;
-
     event.respondWith(
         caches.match(event.request).then(cachedResponse => {
             if (cachedResponse) {
