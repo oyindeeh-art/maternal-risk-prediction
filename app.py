@@ -729,9 +729,15 @@ def get_doctors_by_hospital(hospital):
     return jsonify([{'id': d.id, 'name': d.full_name} for d in doctors])
 
 # ============================================================
+# DATABASE INITIALIZATION
+# Runs on every import (both `python app.py` locally and
+# `gunicorn app:app` in production) so tables always exist.
+# ============================================================
+with app.app_context():
+    db.create_all()
+
+# ============================================================
 # RUN APP
 # ============================================================
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
     app.run(debug=True)
