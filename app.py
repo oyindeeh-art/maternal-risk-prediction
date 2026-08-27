@@ -243,7 +243,7 @@ def generate_ai_summary(age, sbp, dbp, temp, hr, bmi, risk_level, patient_name="
 
     try:
         patient_response = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {
                     "role": "system",
@@ -269,7 +269,7 @@ def generate_ai_summary(age, sbp, dbp, temp, hr, bmi, risk_level, patient_name="
         )
 
         doctor_response = groq_client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {
                     "role": "system",
